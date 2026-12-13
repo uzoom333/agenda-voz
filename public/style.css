@@ -49,7 +49,7 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- lista ---------- */
 .content { padding: 8px 16px 150px; }
-.list { list-style: none; margin: 0; padding: 0; }
+.list ul { list-style: none; margin: 0; padding: 0; }
 .task {
   display: flex; align-items: flex-start; gap: 12px;
   padding: 14px 0; border-bottom: 1px solid var(--line);
@@ -60,16 +60,68 @@ button, input { font: inherit; color: inherit; }
 }
 .task input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
 .task input[type="checkbox"]:checked::after { content: "✓"; color: #fff; font-size: 14px; font-weight: 700; }
-.task-body { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.task-body {
+  flex: 1; display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; background: none;
+  text-align: left; cursor: pointer;
+}
 .task-title { overflow-wrap: anywhere; }
 .task-meta { color: var(--muted); font-size: 13px; }
 .task-meta.late { color: var(--late); }
 .task.done .task-title { text-decoration: line-through; color: var(--muted); }
-.del {
-  flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent;
-  color: var(--muted); font-size: 22px; line-height: 1;
+
+.empty { color: var(--muted); text-align: center; margin-top: 12vh; padding: 0 20px; }
+.section-title {
+  margin: 18px 0 2px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+  text-transform: uppercase; color: var(--muted);
 }
-.empty { color: var(--muted); text-align: center; margin-top: 15vh; padding: 0 20px; }
+.section-title.late { color: var(--late); }
+.section-empty { margin: 6px 0 0; color: var(--line); padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+/* ---------- calendário ---------- */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+.cal-head h2 { margin: 0; font-size: 17px; }
+.cal-head button {
+  width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px;
+  background: transparent; font-size: 22px; line-height: 1;
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { text-align: center; font-size: 11px; color: var(--muted); padding-bottom: 2px; }
+.cal-day {
+  position: relative; aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--surface);
+  display: grid; place-items: center; font-variant-numeric: tabular-nums; padding: 0;
+}
+.cal-day.other { opacity: 0.35; }
+.cal-day.today { outline: 1px solid var(--accent); }
+.cal-day.selected { background: var(--accent); color: #fff; }
+.cal-day .dot {
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  min-width: 6px; height: 6px; border-radius: 3px; background: var(--accent);
+  font-size: 0; line-height: 1;
+}
+.cal-day .dot:not(:empty) { height: 12px; min-width: 12px; border-radius: 6px; font-size: 9px; color: #fff; padding: 0 3px; bottom: 2px; }
+.cal-day .dot.done { background: var(--muted); }
+.cal-day.late .dot { background: var(--late); }
+.cal-day.selected .dot { background: #fff; color: var(--accent); }
+
+/* ---------- editor ---------- */
+.edit {
+  width: min(92vw, 420px); padding: 0; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface); color: var(--text);
+}
+.edit::backdrop { background: rgb(0 0 0 / 0.6); }
+.edit form { display: grid; gap: 12px; padding: 18px; }
+.edit h2 { margin: 0; font-size: 18px; }
+.edit label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.edit input, .edit select {
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+  color: var(--text); font-size: 16px;
+}
+.edit .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.edit .actions { display: flex; gap: 8px; align-items: center; }
+.edit .actions span { flex: 1; }
+.edit .actions button { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; }
+.edit .actions .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.edit .actions .danger { color: #fca5a5; border-color: #7f1d1d; }
 
 .feedback {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;

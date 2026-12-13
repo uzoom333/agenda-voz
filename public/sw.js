@@ -1,6 +1,6 @@
 // Service worker mínimo: deixa o app instalável e abre a tela mesmo sem internet.
 // A API (/api/*) nunca é guardada em cache.
-const CACHE = "agenda-v1";
+const CACHE = "agenda-v2";
 const SHELL = ["/", "/app.js", "/style.css", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

@@ -30,14 +30,24 @@
       <h1 id="title">Hoje</h1>
       <nav class="tabs" aria-label="Visões">
         <button data-view="hoje" aria-pressed="true">Hoje</button>
-        <button data-view="abertas" aria-pressed="false">Abertas</button>
+        <button data-view="semana" aria-pressed="false">Semana</button>
+        <button data-view="mes" aria-pressed="false">Mês</button>
         <button data-view="feitas" aria-pressed="false">Feitas</button>
       </nav>
     </header>
 
     <main class="content">
       <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-      <ul id="list" class="list"></ul>
+      <section id="calendar" class="calendar" hidden>
+        <div class="cal-head">
+          <button id="cal-prev" type="button" aria-label="Mês anterior">‹</button>
+          <h2 id="cal-title"></h2>
+          <button id="cal-next" type="button" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <h3 id="cal-day-title" class="section-title"></h3>
+      </section>
+      <div id="list" class="list"></div>
       <p id="empty" class="empty" hidden></p>
     </main>
 
@@ -51,6 +61,30 @@
       </button>
     </footer>
   </div>
+
+  <dialog id="edit" class="edit">
+    <form id="edit-form" method="dialog">
+      <h2>Editar</h2>
+      <label>O quê<input id="edit-title" type="text" required maxlength="200"></label>
+      <div class="row">
+        <label>Dia<input id="edit-date" type="date"></label>
+        <label>Hora<input id="edit-time" type="time"></label>
+      </div>
+      <label>Tipo
+        <select id="edit-kind">
+          <option value="tarefa">Tarefa</option>
+          <option value="pendencia">Pendência</option>
+          <option value="compromisso">Compromisso</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="edit-delete" type="button" class="danger">Apagar</button>
+        <span></span>
+        <button value="cancel" type="button" id="edit-cancel">Cancelar</button>
+        <button value="save" class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="/app.js" type="module"></script>
 </body>

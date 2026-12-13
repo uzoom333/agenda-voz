@@ -27,7 +27,7 @@ async function route(request, env, url) {
   if (pathname === "/api/login" && method === "POST") return json({ ok: true });
 
   if (pathname === "/api/tasks" && method === "GET") {
-    return json({ tasks: await listTasks(env, url.searchParams.get("view") || "hoje"), today: today(env) });
+    return json({ tasks: await listTasks(env, url.searchParams), today: today(env) });
   }
 
   if (pathname === "/api/voice" && method === "POST") {
@@ -35,13 +35,13 @@ async function route(request, env, url) {
     if (!audio.byteLength) throw httpError(400, "Áudio vazio.");
     if (audio.byteLength > MAX_AUDIO_BYTES) throw httpError(413, "Áudio grande demais (máx. 10 MB).");
     const text = await transcribe(env, audio);
-    return json(await createFromText(env, text));
+    return json(await createFromText(env, text, validDate(url.searchParams.get("date"))));
   }
 
   if (pathname === "/api/text" && method === "POST") {
     const { text } = await request.json().catch(() => ({}));
     if (typeof text !== "string" || !text.trim()) throw httpError(400, "Texto vazio.");
-    return json(await createFromText(env, text.trim().slice(0, 4000)));
+    return json(await createFromText(env, text.trim().slice(0, 4000), validDate(url.searchParams.get("date"))));
   }
 
   const match = pathname.match(/^\/api\/tasks\/(\d+)$/);
@@ -91,8 +91,10 @@ function toBase64(buffer) {
 
 // ---------- texto -> tarefas ----------
 
-async function createFromText(env, text) {
+// defaultDate: o dia aberto no calendário; vale para o que você falar sem data.
+async function createFromText(env, text, defaultDate = null) {
   const items = await extractItems(env, text);
+  if (defaultDate) for (const item of items) item.due_date ??= defaultDate;
   const created = [];
   for (const item of items) {
     const row = await env.DB.prepare(
@@ -176,7 +178,8 @@ function validTime(v) {
 
 // ---------- listar e editar ----------
 
-async function listTasks(env, view) {
+async function listTasks(env, params) {
+  const view = params.get("view") || "hoje";
   const now = today(env);
   const order = "ORDER BY due_date IS NULL, due_date, due_time IS NULL, due_time, id";
   let stmt;
@@ -188,6 +191,12 @@ async function listTasks(env, view) {
     ).bind(now);
   } else if (view === "abertas") {
     stmt = env.DB.prepare(`SELECT * FROM tasks WHERE done = 0 ${order}`);
+  } else if (view === "periodo") {
+    // tudo (feito ou não) entre duas datas: usado pela semana e pelo calendário
+    const from = validDate(params.get("from"));
+    const to = validDate(params.get("to"));
+    if (!from || !to || from > to) throw httpError(400, "Período inválido.");
+    stmt = env.DB.prepare(`SELECT * FROM tasks WHERE due_date BETWEEN ? AND ? ${order}`).bind(from, to);
   } else if (view === "feitas") {
     stmt = env.DB.prepare(`SELECT * FROM tasks WHERE done = 1 ORDER BY done_at DESC LIMIT 100`);
   } else {
