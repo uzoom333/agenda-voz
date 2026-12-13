@@ -1,0 +1,28 @@
+// Agenda por voz: app no navegador + API no Cloudflare Workers.
+// Tudo no plano gratuito: Workers, D1 e Workers AI.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agenda-voz",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "agenda-voz",
+      // Saída de: npm run cf -- d1 create agenda-voz
+      "database_id": "ade48cce-e539-4625-b7ca-66923d5a4f9e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Senha do app: npm run cf -- secret put APP_PASSWORD (local: arquivo .dev.vars)
+  "vars": {
+    "TIMEZONE": "America/Sao_Paulo"
+  },
+  "observability": { "enabled": true }
+}

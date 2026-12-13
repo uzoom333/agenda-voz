@@ -1,0 +1,103 @@
+:root {
+  --bg: #16181d;
+  --surface: #20232a;
+  --line: #2d313a;
+  --text: #eceef2;
+  --muted: #9aa1ad;
+  --accent: #4f8cff;
+  --rec: #ef4444;
+  --late: #f59e0b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input { font: inherit; color: inherit; }
+
+/* ---------- login ---------- */
+.login { max-width: 320px; margin: 20vh auto 0; padding: 0 20px; }
+.login form { display: grid; gap: 10px; }
+.login input, .text-form input {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.login button {
+  padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600;
+}
+.error { color: #fca5a5; min-height: 1.4em; margin: 0; }
+
+/* ---------- topo ---------- */
+.top {
+  position: sticky; top: 0; z-index: 1; background: var(--bg);
+  padding: calc(env(safe-area-inset-top) + 16px) 16px 8px;
+}
+.top h1 { margin: 0 0 12px; font-size: 28px; }
+.tabs { display: flex; gap: 6px; }
+.tabs button {
+  flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: transparent;
+  color: var(--muted);
+}
+.tabs button[aria-pressed="true"] { background: var(--surface); color: var(--text); border-color: var(--accent); }
+
+/* ---------- lista ---------- */
+.content { padding: 8px 16px 150px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.task {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.task input[type="checkbox"] {
+  appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border-radius: 50%;
+  border: 2px solid var(--muted); display: grid; place-items: center; cursor: pointer;
+}
+.task input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.task input[type="checkbox"]:checked::after { content: "✓"; color: #fff; font-size: 14px; font-weight: 700; }
+.task-body { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.task-title { overflow-wrap: anywhere; }
+.task-meta { color: var(--muted); font-size: 13px; }
+.task-meta.late { color: var(--late); }
+.task.done .task-title { text-decoration: line-through; color: var(--muted); }
+.del {
+  flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font-size: 22px; line-height: 1;
+}
+.empty { color: var(--muted); text-align: center; margin-top: 15vh; padding: 0 20px; }
+
+.feedback {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 8px; font-size: 14px;
+}
+.feedback p { margin: 0; }
+.feedback .heard { color: var(--muted); font-style: italic; margin-bottom: 4px; }
+.feedback.error { border-color: #7f1d1d; color: #fca5a5; }
+
+/* ---------- rodapé com microfone ---------- */
+.bottom {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background: linear-gradient(transparent, var(--bg) 30%);
+}
+.text-form { flex: 1; }
+.mic {
+  position: relative; flex: none; width: 72px; height: 72px; border-radius: 50%; border: 0;
+  background: var(--accent); display: grid; place-items: center;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+}
+.mic svg { width: 32px; height: 32px; fill: #fff; }
+.mic.recording { background: var(--rec); animation: pulse 1.2s ease-in-out infinite; }
+.mic:disabled { opacity: 0.5; }
+.mic-timer {
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  font-size: 13px; color: var(--rec); font-variant-numeric: tabular-nums;
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 12px rgb(239 68 68 / 0.25); } }
+@media (prefers-reduced-motion: reduce) { .mic.recording { animation: none; } }
